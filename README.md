@@ -135,7 +135,7 @@ move `.global _start` or `_start:` and see what happens. The [ADD
 used to encode the immediate (number literal), which gives a maximum value of
 2^12 - 1 = 4095:
 
-![ADD (immediate)](addimm.png)
+![ADD (immediate)](img/addimm.png)
 
 Try to assemble `add x0, x1, #5093`; see the error. Try `#4096`.
 
@@ -304,7 +304,7 @@ the debugger tries to interpret it as code. In the GDB prompt type
 `x/12c <memory_address>` to ask GDB to interpret 12 bytes starting
 from the given memory address as characters:
 
-![GNU Debugger Data Demo](gdb_data.png)
+![GNU Debugger Data Demo](img/gdb_data.png)
 
 # Compiler & Assembler
 
@@ -366,7 +366,7 @@ PC is the Program Counter; it is a register that holds the address of the next
 instruction to be executed. Start a GDB session and see how the PC register
 value changes every time you step through the code:
 
-![GNU Debugger PC Demo](gdb_pc.gif)
+![GNU Debugger PC Demo](img/gdb_pc.gif)
 
 An immediate value is a number literal (constant). During execution this
 instruction reads the current PC value and adds the immediate to it. This
@@ -414,7 +414,7 @@ run
 ...
 ```
 
-![GNU Debugger ASLR Demo](gdb_aslr.gif)
+![GNU Debugger ASLR Demo](img/gdb_aslr.gif)
 
 Every time you invoke `run`, notice how the memory layout changes but the code
 is still able to reach the data. This is precisely because the encoded `adr`
@@ -472,11 +472,11 @@ add x1, x1, :lo12:message
 Recompile the `adrp` version of Hello World, and start a similar GDB session to
 verify position independence of this code:
 
-![GNU Debugger ADRP Demo](gdb_adrp.gif)
+![GNU Debugger ADRP Demo](img/gdb_adrp.gif)
 
 All [`adrp`][a64_adrp] details come from the official ARM documentation:
 
-![ADRP](adrp.png)
+![ADRP](img/adrp.png)
 
 Notice that ARM gives instruction descriptions both in words and in pseudocode.
 The offset is split into two parts, `immhi` and `immlo`, which are then
@@ -658,18 +658,18 @@ referred to as the link register.
 Consider `b.eq` once again. EQ is not the only option; the pattern is
 [`b.CONDITION`][a64_bcond]:
 
-![B.cond](bcond.png)
+![B.cond](img/bcond.png)
 
 Click [`ConditionHolds`][a64_condholds] to open the function definition and see
 the meaning of conditionals:
 
-![ConditionHolds](conditionholds.png)
+![ConditionHolds](img/conditionholds.png)
 
 `b.eq` branches when the Z flag is 1; `b.ne` does the opposite, i.e. it
 branches when Z is 0. It is the same with the others. The [NZCV register
 page][nzcvreg] explains when the flags are set:
 
-![NZCV Register](nzcv.png)
+![NZCV Register](img/nzcv.png)
 
 You can ask online search engines to look specifically at ARM's website if you
 add `site:arm.com` to your request. Note that not all the documentation is
@@ -686,7 +686,7 @@ preserved" means you are free to use them, but make sure you restore the
 original values before the function return. Refer to the [ARM Architecture
 Procedure Call Standard (AAPCS64)][a64_pcs] for the remaining details:
 
-![AAPCS64](aapcs64.png)
+![AAPCS64](img/aapcs64.png)
 
 Here is a little demo to illustrate the concept:
 
@@ -938,7 +938,7 @@ other circuits/peripherals.
 
 [CC BY-NC-ND 4.0][cc_byncnd40]
 
-![Developed by human](human_dev.gif)
+![Developed by human](img/human_dev.gif)
 
 [a64_addimm]: https://support.arm.com/documentation/ddi0602/2026-06/Base-Instructions/ADD--immediate---Add-immediate-value-?lang=en
 [a64_adr]: https://support.arm.com/documentation/ddi0602/2026-06/Base-Instructions/ADR--Form-PC-relative-address-?lang=en
