@@ -253,7 +253,7 @@ variables. Here is how to use it:
 
 .section .bss
 buffer:
-	.zero 8  ; .allocate 8 byte in .bss (zero-initialized)
+	.zero 8  ; .allocate 8 bytes in .bss (zero-initialized)
 ```
 
 Unlike `.data`, the `.bss` section cannot be given an initial value except 0.
@@ -270,7 +270,7 @@ Now that you understand sections, you are ready to greet the World:
 .section .text
 .global _start
 _start:
-	; print mesage
+	; print message
 	mov x8, 0x40 ; write syscall id
 	mov x0, #1 ; stdout file descriptor
 	adr x1, message ; load message address
@@ -378,7 +378,7 @@ at that address every time it is executed. If you move the code, the fixed
 absolute address no longer points to the data.
 
 `adr` reads the PC value and adds the distance to `message` in bytes.
-the assembler does not bake in the absolute `message` address, it bakes
+The assembler does not bake in the absolute `message` address, it bakes
 the *distance* from `adr` to `message` into the binary:
 
 ```asm
@@ -424,7 +424,7 @@ resolving the absolute address for us. *This works because even though the
 memory addresses change, the relative distances across code and data are
 constant, i.e. the string is always the same distance away from `adr`.*
 
-Consider [`adr` encoding][a64_adr], 21 bytes `immhi:immlo` are used to encode
+Consider [`adr` encoding][a64_adr], 21 bits `immhi:immlo` are used to encode
 the offset in bytes, which gives a +/-1MiB range away from PC; too little
 sometimes. The [`adrp` instruction][a64_adrp] allows PC-relative addressing
 +/-4GiB. `adrp` subdivides memory into 4KiB aligned regions—called pages—and
@@ -669,7 +669,7 @@ the meaning of conditionals:
 branches when Z is 0. It is the same with the others. The [NZCV register
 page][nzcvreg] explains when the flags are set:
 
-![NCZV Register](nzcv.png)
+![NZCV Register](nzcv.png)
 
 You can ask online search engines to look specifically at ARM's website if you
 add `site:arm.com` to your request. Note that not all the documentation is
@@ -790,7 +790,7 @@ int main()
 	int a = 4;
 	int b = 5;
 	int result = my_func(a, b);
-	printf("Calling assembly function my_function "
+	printf("Calling assembly function my_func "
 		"with x0=%d and x1=%d results in %d\n", a, b, result);
 	return 0;
 }
