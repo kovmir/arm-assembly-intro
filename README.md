@@ -18,7 +18,7 @@ and step through code in GNU Debugger. You know enough C and Linux if you can
 understand [this project][battnotify_repo] and feel comfortable working with
 the terminal.
 
-You also need any ARM computer with 64-bit Linux on board to run the code.
+You also need an ARM computer with 64-bit Linux on board to run the code.
 Single-board computers like [ROCKPro64][rockpro64], [Raspberry Pi
 3/4/5][rpi_products], or [BPI-M5][bpim5] will do.
 
@@ -36,11 +36,11 @@ add x2, x1, #10  ; Add 10 to the contents of x1 and save the result in x2.
 
 `x0`, `x1`, `x2` ... `x30` are places where we store data, very much like
 variables in C; they are called general purpose registers. `mov` places `7`
-into `x1` register, the hash sign indicates 7 is a number. `add` adds 10 to the
-contents of `x1` and saves the result in `x2`.
+into the `x1` register, the hash sign indicates 7 is a number. `add` adds 10
+to the contents of `x1` and saves the result in `x2`.
 
 We say `mov` and `add` are [opcodes][a64_opcodes] followed by operands,
-e.g. `add` opcode is followed by three operands: `x2`, `x1`, and `#10`. An
+e.g. the `add` opcode is followed by three operands: `x2`, `x1`, and `#10`. An
 opcode, together with its operands, forms an instruction. In practice, the
 terms "opcode" and "instruction" are interchangeable.
 
@@ -56,7 +56,7 @@ Try to run the executable `./hello` and observe the output:
 When you run the program, it is loaded into memory (RAM) and the execution
 begins sequentially from top to bottom. `mov` is executed first, then `add`,
 and then whatever random byte sequence happens to reside next in memory. This
-random byte sequence causes `illegal hardware instruction` error.
+random byte sequence causes the `illegal hardware instruction` error.
 
 To fix the crash, we have to terminate the execution at the end of the program.
 There is no exit opcode, we have to ask the operating system to do it for us.
@@ -130,7 +130,7 @@ _start:
 Compile and run again, the warning goes away.
 
 To truly understand what this is all about, try to break things; e.g. try to
-move `.global _start` or `_start:` and see what happens. [ADD
+move `.global _start` or `_start:` and see what happens. The [ADD
 (immediate)][a64_addimm] documentation reveals 12 bits of the instruction are
 used to encode the immediate (number literal), which gives a maximum value of
 2^12 - 1 = 4095:
@@ -184,7 +184,7 @@ exit_code:
 ; Other sections will be explored further down.
 ```
 
-Try to write into `.rodata` memory address to see the program crash:
+Try to write into a `.rodata` memory address to see the program crash:
 
 ```asm
 ; MODIFY READ-ONLY SECTION SEGFAULT DEMO
@@ -199,10 +199,10 @@ _start:
 	; Store x0 in memory where x1 points to.
 	;
 	; [] are a dereference operator,
-	; meaning take memory address stored in x1,
+	; meaning take the memory address stored in x1,
 	; and store x0 there.
 	str x0, [x1]
-	; ^ this str will result in segmentation fault.
+	; ^ this str will result in a segmentation fault.
 
 
 ; Read-only data resides in .rodata
@@ -237,15 +237,15 @@ mydata:
 	.quad 15
 ```
 
-`.data` section is for initialized memory, whereas `.bss` section is for
-uninitialized memory. `.bss` is a way to preallocate memory. These correspond
-to initialized and uninitialized global/static C variables. Here is how to use
-it:
+The `.data` section is for initialized memory, whereas the `.bss`
+section is for uninitialized memory. `.bss` is a way to preallocate memory.
+These correspond to initialized and uninitialized global/static C
+variables. Here is how to use it:
 
 ```asm
 ; BSS SECTION DEMO
 ; ...
-	adr x1, buffer ; Take buffer address.
+	adr x1, buffer ; Take the buffer address.
 	mov x2, #0x41
 	str x2, [x1]   ; Store x2 at [x1].
 
@@ -256,7 +256,7 @@ buffer:
 	.zero 8  ; .allocate 8 byte in .bss (zero-initialized)
 ```
 
-Unlike `.data`, `.bss` section cannot be given initial value except 0.
+Unlike `.data`, the `.bss` section cannot be given an initial value except 0.
 
 `.data`, `.rodata`, and `.bss` are known as static memory—allocated at the
 start of execution, and the *amount of it* stays constant throughout.
@@ -296,18 +296,19 @@ break _start
 run
 ```
 
-`adr` opcode loads the address where `"Hello, ARM!\n"` resides. If you follow
-the memory address next to the opcode, you can only see garbage. This is
-because the debugger (disassembler) does not distinguish between code and data
-in memory. In other words, the string is there, but the debugger tries to
-interpret it as code. In GDB prompt type `x/12c <memory_address>` to ask GDB to
-interpret 12 bytes starting from the given memory address as characters:
+The `adr` opcode loads the address where `"Hello, ARM!\n"` resides.
+If you follow the memory address next to the opcode, you can only see
+garbage. This is because the debugger (disassembler) does not distinguish
+between code and data in memory. In other words, the string is there, but
+the debugger tries to interpret it as code. In the GDB prompt type
+`x/12c <memory_address>` to ask GDB to interpret 12 bytes starting
+from the given memory address as characters:
 
 ![GNU Debugger Data Demo](gdb_data.png)
 
 # Compiler & Assembler
 
-From [GCC compiler man page][man_gcc1]:
+From the [GCC compiler man page][man_gcc1]:
 
 ```
 When you invoke GCC, it normally does preprocessing, compilation, assembly and
@@ -315,12 +316,13 @@ linking.
 ```
 
 That means when you invoke `gcc /path/to/program.c`, GCC runs 4 programs in
-sequence: preprocessor, compiler, assembler, and linker. Preprocessor edits C
-code (e.g. resolves `#ifdef`s), compiler rewrites C into assembly, assembler
-encodes the assembly instructions in binary format, and the linker combines
-object files into an executable. Assembly code does not need preprocessing and
-compilation. In other words, there is no need to invoke GCC; you can run the
-assembler and linker manually. Execute these commands for the manual control:
+sequence: preprocessor, compiler, assembler, and linker. The preprocessor
+edits C code (e.g. resolves `#ifdef`s), the compiler rewrites C into
+assembly, the assembler encodes the assembly instructions in binary format,
+and the linker combines object files into an executable. Assembly code
+does not need preprocessing and compilation. In other words, there is
+no need to invoke GCC; you can run the assembler and linker manually.
+Execute these commands for manual control:
 
 ```sh
 as -g -o helloworld.o helloworld.s
@@ -346,23 +348,23 @@ clean:
 ```
 
 Using GCC is fine, just be aware of the underlying process. GCC may optimize
-(rewrite) your code, add `-O0` flag to prevent it.
+(rewrite) your code, add the `-O0` flag to prevent it.
 
 Also note you can ask GCC to rewrite your C in assembly: `gcc -S -fverbose-asm
 /path/to/c/file.c`.
 
 # Position Independent Executable
 
-Read [adr instruction][a64_adr] description:
+Read the [adr instruction][a64_adr] description:
 
 ```
 This instruction adds an immediate value to the PC value to form a PC-relative
 address, and writes the result to the destination register.
 ```
 
-PC is Program Counter, it is a register that holds the address of the next
-instruction to be executed. Start a GDB session and see how PC register value
-changes every time you step through the code:
+PC is the Program Counter, it is a register that holds the address of the next
+instruction to be executed. Start a GDB session and see how the PC register
+value changes every time you step through the code:
 
 ![GNU Debugger PC Demo](gdb_pc.gif)
 
@@ -375,9 +377,9 @@ If the assembler encodes the absolute memory address, the code must be loaded
 at that address every time it is executed. If you move the code, the fixed
 absolute address no longer points to the data.
 
-`adr` reads PC value and adds the distance to `message` in bytes. the assembler
-does not bake in the absolute `message` address, it bakes the *distance* from
-`adr` to `message` into the binary:
+`adr` reads the PC value and adds the distance to `message` in bytes.
+the assembler does not bake in the absolute `message` address, it bakes
+the *distance* from `adr` to `message` into the binary:
 
 ```asm
 ; ADR INSTRUCTION DEMO
@@ -392,8 +394,8 @@ message:
 	.ascii "Hello, ARM!\n"
 ```
 
-To see this in action, compile Hello ARM code using the above `Makefile` and
-run GDB:
+To see this in action, compile the Hello ARM code using the above
+`Makefile` and run GDB:
 
 ```sh
 make LDFLAGS=-pie
@@ -423,8 +425,8 @@ memory addresses change, the relative distances across code and data are
 constant, i.e. the string is always the same distance away from `adr`.*
 
 Consider [`adr` encoding][a64_adr], 21 bytes `immhi:immlo` are used to encode
-the offset in bytes, which gives +/-1MiB range away from PC; too little
-sometimes. [`adrp` instruction][a64_adrp] allows PC-relative addressing
+the offset in bytes, which gives a +/-1MiB range away from PC; too little
+sometimes. The [`adrp` instruction][a64_adrp] allows PC-relative addressing
 +/-4GiB. `adrp` subdivides memory into 4KiB aligned regions—called pages—and
 encodes the distance in the amount of 4K pages (not bytes, like `adr`):
 
@@ -467,7 +469,7 @@ add x1, x1, :lo12:message
   0xaab42a5f2264 = 0xaab42a5f2000 + 0x264 = x1 (Message address)
 ```
 
-Recompile `adrp` version of Hello World, and start a similar GDB session to
+Recompile the `adrp` version of Hello World, and start a similar GDB session to
 verify position independence of this code:
 
 ![GNU Debugger ADRP Demo](gdb_adrp.gif)
@@ -493,12 +495,12 @@ execution.
 # Stack
 
 I assume you are familiar with the stack data structure. Apart from registers
-and static memory, the stack is available to hold temporary data. `sp` register
-holds the address of the top of the stack:
+and static memory, the stack is available to hold temporary data. The `sp`
+register holds the address of the top of the stack:
 
 ```asm
 ; STACK DEMO 1
-; Push onto stack (save data).
+; Push onto the stack (save data).
 mov x0, #42
 sub sp, sp, #16 ; Subtract 16 bytes first; allocate memory.
 str x0, [sp]    ; Store x0; sp holds a memory address, use [] to dereference.
@@ -506,7 +508,7 @@ str x0, [sp]    ; Store x0; sp holds a memory address, use [] to dereference.
 mov x0, #63 ; Overwrite x0.
 ; ...
 
-; Pop from stack.
+; Pop from the stack.
 ldr x0, [sp]   ; Retrieve data.
 ; x0 is now 42 again.
 add sp, sp, #16 ; Add 16 bytes after; deallocate memory.
@@ -574,10 +576,11 @@ my_func:
 	b ret_addr ; go to ret_addr
 ```
 
-If `sub` instruction simply performs subtraction, `subs` subtracts and reports
-additional information about the outcome, such as whether the result is
-negative or zero. The same holds for `adds` and a few others. `subs` and the
-like report the result by setting the appropriate bit in [`NZCV`
+If the `sub` instruction simply performs subtraction, `subs` subtracts and
+reports additional information about the outcome, such as whether the
+result is negative or zero. The same holds for `adds` and a few others.
+`subs` and the
+like report the result by setting the appropriate bit in the [`NZCV`
 register][nzcvreg]:
 
 ```asm
@@ -603,7 +606,8 @@ my_func:
 	b exit
 ```
 
-`cmp` compares registers and reports to `NZCV` register in a similar fashion:
+`cmp` compares registers and reports to the `NZCV` register in a similar
+fashion:
 
 ```asm
 ; CMP INSTRUCTION DEMO
@@ -620,8 +624,8 @@ msr nzcv, x0 ; Write to NZCV.
 ```
 
 `info registers` in a GDB session displays CPU register values. Be aware that
-`NZCV` is part of `CPSR` register in GDB. This is due to the changes in the
-recent ARM ISA specifications.
+`NZCV` is part of the `CPSR` register in GDB. This is due to changes in recent
+ARM ISA specifications.
 
 The following branching method resembles function calls in C-like languages.
 Save the return address to `x30` and branch, then get the address from `x30` to
@@ -662,7 +666,7 @@ the meaning of conditionals:
 ![ConditionHolds](conditionholds.png)
 
 `b.eq` branches when the Z flag is 1; `b.ne` does the opposite, i.e. it
-branches when Z is 0. It is the same with the others. [NZCV register
+branches when Z is 0. It is the same with the others. The [NZCV register
 page][nzcvreg] explains when the flags are set:
 
 ![NCZV Register](nzcv.png)
@@ -679,7 +683,7 @@ number in `x8`, where the operating system expects to find it. `x0` ... `x7`
 are used to pass arguments and return values to/from other functions. `x9` ...
 `x15` can be freely used, `x19` ... `x28` must be preserved. "Must be
 preserved" means you are free to use them, but make sure you restore the
-original values before the function return. Refer to [ARM Architecture
+original values before the function return. Refer to the [ARM Architecture
 Procedure Call Standard (AAPCS64)][a64_pcs] for the remaining details:
 
 ![AAPCS64](aapcs64.png)
@@ -701,9 +705,9 @@ msg:
 main:
 	; Here it does not matter what these are; what matters is that we have
 	; to follow the calling convention saving these.
-	stp x29, x30, [sp, #-16]! ; Save them on stack.
+	stp x29, x30, [sp, #-16]! ; Save them on the stack.
 	; x29 must point to the current stack frame by convention.
-	; Stack frame is the stack segment used by the current function,
+	; A stack frame is the stack segment used by the current function,
 	; x29 is used by debuggers to provide a backtrace, `bt` in GDB.
 	mov x29, sp
 
@@ -721,12 +725,12 @@ main:
 	; x1 = integer for %d (2nd printf arg).
 	mov x1, #42
 
-	; printf function may corrupt registers x9 .. x15, always assume it
+	; The printf function may corrupt registers x9 .. x15, always assume it
 	; will. Suppose we care about x10 and x11, we can save their values on
-	; stack and restore them after the function call.
+	; the stack and restore them after the function call.
 	stp x10, x11, [sp, #-16]!
 	bl  printf
-	; x10 and x11 are corrupt at this point, restore their values from stack.
+	; x10 and x11 are corrupt at this point, restore their values from the stack.
 	ldp x10, x11, [sp], #16
 
 	; x19 .. x28 must remain untouched after the function returns.
@@ -744,7 +748,7 @@ main:
 	ret
 ```
 
-Consider C Hello World `main()` disassembly:
+Consider the C Hello World `main()` disassembly:
 
 ```c
 /* Compile with     `gcc /path/to/file.c` */
@@ -890,7 +894,7 @@ manufacture them. ARM also sells the right to design your own cores that
 implement ARM architectures.
 
 An ARM core may support more than one ISA, so a core executing A64 instructions
-is said to run in AArch64 [*execution state*][arm_execstates], while a core
+is said to run in the AArch64 [*execution state*][arm_execstates], while a core
 executing A32 or T32 instructions is said to run in AArch32.
 
 ## SoCs
@@ -898,7 +902,7 @@ executing A32 or T32 instructions is said to run in AArch32.
 [Raspberry Pi 5 features four Arm Cortex-A76 cores][rpi5_databrief], but the
 chip is labeled Broadcom BCM2712. This is because Broadcom licensed Cortex-A76
 from ARM and integrated it into *a single chip* with other peripherals, known
-as [SoC (system-on-a-chip)][armglossary_soc]:
+as a [SoC (system-on-a-chip)][armglossary_soc]:
 
 ```
 +------------------------------+
@@ -916,7 +920,7 @@ as [SoC (system-on-a-chip)][armglossary_soc]:
 +------------------------------+
 ```
 
-In other words, four Cortex-A76 cores sit inside BCM2712 chip together with
+In other words, four Cortex-A76 cores sit inside the BCM2712 chip together with
 other circuits/peripherals.
 
 # Further Steps
