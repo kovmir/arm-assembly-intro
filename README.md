@@ -59,7 +59,7 @@ and then whatever random byte sequence happens to reside next in memory. This
 random byte sequence causes the `illegal hardware instruction` error.
 
 To fix the crash, we have to terminate the execution at the end of the program.
-There is no exit opcode, we have to ask the operating system to do it for us.
+There is no exit opcode; we have to ask the operating system to do it for us.
 The exit concept is nonexistent in assembly because a CPU can only execute a
 particular list of instructions; it cannot "exit" from anything. Exit has
 meaning to the OS: "take this process off the CPU's schedule." The same applies
@@ -88,7 +88,7 @@ Linux syscalls and their arguments are listed in [syscalls(2)][man_syscalls2],
 but you may find [arm64.syscall.sh][a64_syscalls] more convenient. Follow the
 link and try to find the above exit syscall; verify the arguments.
 
-Compile and run the program again, it no longer crashes. Run `echo $?` to see
+Compile and run the program again; it no longer crashes. Run `echo $?` to see
 the exit code is indeed 17.
 
 GCC complains it cannot find `_start` during compilation:
@@ -215,7 +215,7 @@ If you run the above code, it will crash due to a segmentation fault, meaning
 the program accesses memory it is not allowed to access. Writing to `.rodata`
 is illegal.
 
-Turn `.rodata` into `.data`, you can then modify the values held within
+Turn `.rodata` into `.data`; you can then modify the values held within
 the section:
 
 ```asm
@@ -347,7 +347,7 @@ clean:
 .PHONY: build gdb clean
 ```
 
-Using GCC is fine, just be aware of the underlying process. GCC may optimize
+Using GCC is fine; just be aware of the underlying process. GCC may optimize
 (rewrite) your code, add the `-O0` flag to prevent it.
 
 Also note you can ask GCC to rewrite your C in assembly: `gcc -S -fverbose-asm
@@ -362,7 +362,7 @@ This instruction adds an immediate value to the PC value to form a PC-relative
 address, and writes the result to the destination register.
 ```
 
-PC is the Program Counter, it is a register that holds the address of the next
+PC is the Program Counter; it is a register that holds the address of the next
 instruction to be executed. Start a GDB session and see how the PC register
 value changes every time you step through the code:
 
@@ -378,7 +378,7 @@ at that address every time it is executed. If you move the code, the fixed
 absolute address no longer points to the data.
 
 `adr` reads the PC value and adds the distance to `message` in bytes.
-The assembler does not bake in the absolute `message` address, it bakes
+The assembler does not bake in the absolute `message` address; it bakes
 the *distance* from `adr` to `message` into the binary:
 
 ```asm
@@ -424,11 +424,11 @@ resolving the absolute address for us. *This works because even though the
 memory addresses change, the relative distances across code and data are
 constant, i.e. the string is always the same distance away from `adr`.*
 
-Consider [`adr` encoding][a64_adr], 21 bits `immhi:immlo` are used to encode
-the offset in bytes, which gives a +/-1MiB range away from PC; too little
-sometimes. The [`adrp` instruction][a64_adrp] allows PC-relative addressing
-+/-4GiB. `adrp` subdivides memory into 4KiB aligned regions—called pages—and
-encodes the distance in the amount of 4K pages (not bytes, like `adr`):
+Consider [`adr` encoding][a64_adr]: 21 bits `immhi:immlo` are used to encode
+the offset in bytes, which gives a +/-1MiB range away from PC. The [`adrp`
+instruction][a64_adrp] allows PC-relative addressing +/-4GiB. `adrp` subdivides
+memory into 4KiB aligned regions—called pages—and encodes the distance in the
+amount of 4K pages (not bytes, like `adr`):
 
 ```asm
 ; ADRP INSTRUCTION DEMO
@@ -655,7 +655,7 @@ my_func:
 `bl` uses `x30` to save the return address; for this reason, `x30` is also
 referred to as the link register.
 
-Consider `b.eq` once again, EQ is not the only option, the pattern is
+Consider `b.eq` once again. EQ is not the only option; the pattern is
 [`b.CONDITION`][a64_bcond]:
 
 ![B.cond](bcond.png)
@@ -681,7 +681,7 @@ For your code to interface with other people's code in C or assembly, everyone
 must follow the calling convention. You follow the convention placing a syscall
 number in `x8`, where the operating system expects to find it. `x0` ... `x7`
 are used to pass arguments and return values to/from other functions. `x9` ...
-`x15` can be freely used, `x19` ... `x28` must be preserved. "Must be
+`x15` can be freely used, and `x19` ... `x28` must be preserved. "Must be
 preserved" means you are free to use them, but make sure you restore the
 original values before the function return. Refer to the [ARM Architecture
 Procedure Call Standard (AAPCS64)][a64_pcs] for the remaining details:
@@ -762,7 +762,7 @@ main(void)
 }
 ```
 
-The compiler preserves `x29` and `x30`, `x0` holds the first `printf()`
+The compiler preserves `x29` and `x30`; `x0` holds the first `printf()`
 argument:
 
 ```
