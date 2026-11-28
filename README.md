@@ -27,11 +27,11 @@ Single-board computers like [ROCKPro64][rockpro64], [Raspberry Pi
 This is how arithmetic works in ARM:
 
 ```asm
-; ARM ARITHMETICS DEMO
-; We add 10 to 7 and save the result.
-mov x1, #7       ; Save 7 into register x1.
-add x2, x1, #10  ; Add 10 to the contents of x1 and save the result in x2.
-                 ; x2 is now 17.
+// ARM ARITHMETICS DEMO
+// We add 10 to 7 and save the result.
+mov x1, #7       // Save 7 into register x1.
+add x2, x1, #10  // Add 10 to the contents of x1 and save the result in x2.
+                 // x2 is now 17.
 ```
 
 `x0`, `x1`, `x2` ... `x30` are places where we store data, very much like
@@ -68,20 +68,20 @@ something from the operating system, that means you are issuing a syscall
 (short for "system call"). Here is how to do it:
 
 ```asm
-; EXIT SYSCALL DEMO
+// EXIT SYSCALL DEMO
 mov x1, #7
 add x2, x1, #10
 
-; The operating system expects to see the ID of the operation in x8.
-; 93 means exit, we will see later where this number comes from.
+// The operating system expects to see the ID of the operation in x8.
+// 93 means exit, we will see later where this number comes from.
 mov x8, #93
-; The exit operation expects x0 to hold the exit code.
-; Let us use the result of the previous calculation.
+// The exit operation expects x0 to hold the exit code.
+// Let us use the result of the previous calculation.
 mov x0, x2
-; Transfer the execution to the operating system.
-svc #666 ; #666 has no effect because Linux ignores this value.
-         ; Even though Linux ignores it, it has to be there as it is part of the instruction.
-         ; Other operating systems may somehow react to it.
+// Transfer the execution to the operating system.
+svc #666 // #666 has no effect because Linux ignores this value.
+         // Even though Linux ignores it, it has to be there as it is part of the instruction.
+         // Other operating systems may somehow react to it.
 ```
 
 Linux syscalls and their arguments are listed in [syscalls(2)][man_syscalls2],
@@ -101,7 +101,7 @@ We have not specified where the code execution begins, so GCC has to guess. To
 prevent the guessing, add `_start:` where needed:
 
 ```asm
-; _START LABEL DEMO 1
+// _START LABEL DEMO 1
 _start:
 	mov x1, #7
 	add x2, x1, #10
@@ -115,7 +115,7 @@ If you recompile and run, the error does not go away. This is because `_start`
 has to be `.global` to be visible from outside of the program (to the OS):
 
 ```asm
-; _START LABEL DEMO 2
+// _START LABEL DEMO 2
 _start:
 	mov x1, #7
 	add x2, x1, #10
@@ -146,19 +146,19 @@ is why we have memory. ARM instructions do not process data in memory directly;
 you must load the data into the registers first. Use `ldr` to load from memory:
 
 ```asm
-; LOAD FROM MEMORY DEMO
+// LOAD FROM MEMORY DEMO
 .global _start
-_start: ; Global, marks where execution begins.
+_start: // Global, marks where execution begins.
 	mov x8, #93
-	ldr x0, exit_code ; Load 8 bytes from where exit_code points to.
-	add x0, x0, #5    ; We can now process it somehow, like add 5 to it.
+	ldr x0, exit_code // Load 8 bytes from where exit_code points to.
+	add x0, x0, #5    // We can now process it somehow, like add 5 to it.
 	svc #0
 
-; Label the place with allocated memory.
-exit_code: ; Not global, used internally.
-	; .quad reserves 8 bytes in memory,
-	; other options will be explored later.
-	.quad 15 ; Store decimal 15.
+// Label the place with allocated memory.
+exit_code: // Not global, used internally.
+	// .quad reserves 8 bytes in memory,
+	// other options will be explored later.
+	.quad 15 // Store decimal 15.
 ```
 
 Assembly code can be subdivided into sections that reside in different memory
@@ -167,8 +167,8 @@ be executed, and the code section cannot be modified. Here is how to declare
 sections:
 
 ```asm
-; CODE SECTIONS DEMO
-; Executable code resides in .text
+// CODE SECTIONS DEMO
+// Executable code resides in .text
 .section .text
 .global _start
 _start:
@@ -176,36 +176,36 @@ _start:
 	ldr x0, exit_code
 	svc #0
 
-; Read-only data resides in .rodata
+// Read-only data resides in .rodata
 .section .rodata
 exit_code:
 	.quad 15
 
-; Other sections will be explored further down.
+// Other sections will be explored further down.
 ```
 
 Try to write into a `.rodata` memory address to see the program crash:
 
 ```asm
-; MODIFY READ-ONLY SECTION SEGFAULT DEMO
-; Executable code resides in .text
+// MODIFY READ-ONLY SECTION SEGFAULT DEMO
+// Executable code resides in .text
 .section .text
 .global _start
 _start:
 	mov x0, #6
-	; Load the memory address mydata points to.
+	// Load the memory address mydata points to.
 	adr x1, mydata
 
-	; Store x0 in memory where x1 points to.
-	;
-	; [] are a dereference operator,
-	; meaning take the memory address stored in x1,
-	; and store x0 there.
+	// Store x0 in memory where x1 points to.
+	//
+	// [] are a dereference operator,
+	// meaning take the memory address stored in x1,
+	// and store x0 there.
 	str x0, [x1]
-	; ^ this str will result in a segmentation fault.
+	// ^ this str will result in a segmentation fault.
 
 
-; Read-only data resides in .rodata
+// Read-only data resides in .rodata
 .section .rodata
 mydata:
 	.quad 15
@@ -219,20 +219,20 @@ Turn `.rodata` into `.data`; you can then modify the values held within
 the section:
 
 ```asm
-; WRITE INTO DATA SECTION DEMO
+// WRITE INTO DATA SECTION DEMO
 .section .text
 .global _start
 _start:
 	mov x0, #6
 	adr x1, mydata
 
-	str x0, [x1] ; No segfault
+	str x0, [x1] // No segfault
 
 	mov x8, #93
 	mov x0, #0
-	svc #0 ; Exit
+	svc #0 // Exit
 
-.section .data ; Not .rodata; writing is legal.
+.section .data // Not .rodata; writing is legal.
 mydata:
 	.quad 15
 ```
@@ -243,17 +243,17 @@ These correspond to initialized and uninitialized global/static C
 variables. Here is how to use it:
 
 ```asm
-; BSS SECTION DEMO
-; ...
-	adr x1, buffer ; Take the buffer address.
+// BSS SECTION DEMO
+// ...
+	adr x1, buffer // Take the buffer address.
 	mov x2, #0x41
-	str x2, [x1]   ; Store x2 at [x1].
+	str x2, [x1]   // Store x2 at [x1].
 
-	; ...
+	// ...
 
 .section .bss
 buffer:
-	.zero 8  ; .allocate 8 bytes in .bss (zero-initialized)
+	.zero 8  // .allocate 8 bytes in .bss (zero-initialized)
 ```
 
 Unlike `.data`, the `.bss` section cannot be given an initial value except 0.
@@ -266,20 +266,20 @@ start of execution, and the *amount of it* stays constant throughout.
 Now that you understand sections, you are ready to greet the World:
 
 ```asm
-; ARM HELLO WORLD DEMO
+// ARM HELLO WORLD DEMO
 .section .text
 .global _start
 _start:
-	; print message
-	mov x8, 0x40 ; write syscall id
-	mov x0, #1 ; stdout file descriptor
-	adr x1, message ; load message address
-	mov x2, #12 ; string length
+	// print message
+	mov x8, 0x40 // write syscall id
+	mov x0, #1 // stdout file descriptor
+	adr x1, message // load message address
+	mov x2, #12 // string length
 	svc #0
 
-	; exit with status code
-	mov x8, 0x5d ; exit syscall
-	mov x0, #0 ; status code
+	// exit with status code
+	mov x8, 0x5d // exit syscall
+	mov x0, #0 // status code
 	svc #0
 
 .section .rodata
@@ -382,12 +382,12 @@ The assembler does not bake in the absolute `message` address; it bakes
 the *distance* from `adr` to `message` into the binary:
 
 ```asm
-; ADR INSTRUCTION DEMO
-; ...
-	; Add the offset, the distance to message label, to the current PC value
-	; to compute the absolute message label address at run time.
+// ADR INSTRUCTION DEMO
+// ...
+	// Add the offset, the distance to message label, to the current PC value
+	// to compute the absolute message label address at run time.
 	adr x1, message
-	; ...
+	// ...
 
 .section .rodata
 message:
@@ -431,10 +431,10 @@ memory into 4KiB aligned regions—called pages—and encodes the distance in th
 amount of 4K pages (not bytes, like `adr`):
 
 ```asm
-; ADRP INSTRUCTION DEMO
-; ...
-	adrp x1, message ; x1 now points to the page with the data.
-	add x1, x1, :lo12:message ; x1 now points to the data.
+// ADRP INSTRUCTION DEMO
+// ...
+	adrp x1, message // x1 now points to the page with the data.
+	add x1, x1, :lo12:message // x1 now points to the data.
 
 .section .rodata
 message:
@@ -499,19 +499,19 @@ and static memory, the stack is available to hold temporary data. The `sp`
 register holds the address of the top of the stack:
 
 ```asm
-; STACK DEMO 1
-; Push onto the stack (save data).
+// STACK DEMO 1
+// Push onto the stack (save data).
 mov x0, #42
-sub sp, sp, #16 ; Subtract 16 bytes first; allocate memory.
-str x0, [sp]    ; Store x0; sp holds a memory address, use [] to dereference.
+sub sp, sp, #16 // Subtract 16 bytes first; allocate memory.
+str x0, [sp]    // Store x0; sp holds a memory address, use [] to dereference.
 
-mov x0, #63 ; Overwrite x0.
-; ...
+mov x0, #63 // Overwrite x0.
+// ...
 
-; Pop from the stack.
-ldr x0, [sp]   ; Retrieve data.
-; x0 is now 42 again.
-add sp, sp, #16 ; Add 16 bytes after; deallocate memory.
+// Pop from the stack.
+ldr x0, [sp]   // Retrieve data.
+// x0 is now 42 again.
+add sp, sp, #16 // Add 16 bytes after; deallocate memory.
 ```
 
 In ARM, the stack grows top to bottom, i.e. from high to low memory addresses;
@@ -520,34 +520,34 @@ multiples of 16. Here is the equivalent code, but simpler (read about [ARM
 addressing modes][a64_ldrstr] for details):
 
 ```asm
-; STACK DEMO 2
+// STACK DEMO 2
 mov x0, #42
-; Though x0 is 8 bytes in size, by design we must allocate multiples of 16.
-str x0, [sp, #-16]! ; Push
+// Though x0 is 8 bytes in size, by design we must allocate multiples of 16.
+str x0, [sp, #-16]! // Push
 
-; ...
+// ...
 
-ldr x1, [sp], #16 ; Pop
+ldr x1, [sp], #16 // Pop
 ```
 
 Run the following code, then try to misalign the stack, see what happens:
 
 ```asm
-; STACK DEMO 3
+// STACK DEMO 3
 .section .text
 .global _start
 
 _start:
 	mov x1, #42
-	str x1, [sp, #-16]! ; push
+	str x1, [sp, #-16]! // push
 
 	mov x1, #0xf7
 
-	ldr x1, [sp], #16 ; pop
+	ldr x1, [sp], #16 // pop
 
 	mov x8, #93
 	mov x0, x1
-	svc #0 ; exit
+	svc #0 // exit
 ```
 
 Read [Using the Stack in AArch64: Implementing Push and Pop][a64_stackusage]
@@ -560,20 +560,20 @@ to jump to different locations. Use `b` to branch (jump) to a different
 address:
 
 ```asm
-; BRANCHING DEMO
+// BRANCHING DEMO
 .section .text
 .global _start
 _start:
 	mov x1, #1
-	b my_func ; go to my_func
+	b my_func // go to my_func
 ret_addr:
 	mov x8, 0x5d
 	mov x0, x1
-	svc #0 ; exit with 15 code
+	svc #0 // exit with 15 code
 
 my_func:
-	mov x1, #15 ; overwrite x1
-	b ret_addr ; go to ret_addr
+	mov x1, #15 // overwrite x1
+	b ret_addr // go to ret_addr
 ```
 
 If the `sub` instruction simply performs subtraction, `subs` subtracts and
@@ -584,7 +584,7 @@ like report the result by setting the appropriate bit in the [`NZCV`
 register][nzcvreg]:
 
 ```asm
-; SUBS AND CONDITIONAL BRANCHES DEMO
+// SUBS AND CONDITIONAL BRANCHES DEMO
 .section .text
 .global _start
 _start:
@@ -592,13 +592,13 @@ _start:
 	mov x1, #66
 
 	subs x0, x0, #2
-	b.eq my_func ; x0 != 0, no jump.
+	b.eq my_func // x0 != 0, no jump.
 	subs x0, x0, #2
-	b.eq my_func ; x0 == 0, jump.
+	b.eq my_func // x0 == 0, jump.
 
 exit:
 	mov x8, 0x5d
-	mov x0, x1 ; Guess the value of x1.
+	mov x0, x1 // Guess the value of x1.
 	svc #0
 
 my_func:
@@ -610,17 +610,17 @@ my_func:
 fashion:
 
 ```asm
-; CMP INSTRUCTION DEMO
+// CMP INSTRUCTION DEMO
 cmp x0, x1
-b.ne some_label ; Branch if Z (zero) flag is not set, i.e. x0 != x1.
+b.ne some_label // Branch if Z (zero) flag is not set, i.e. x0 != x1.
 ```
 
 `NZCV` is not a general purpose register, use `mrs` and `msr`:
 
 ```asm
-; NZCV REGISTER ACCESS DEMO
-mrs x0, nzcv ; Read from NZCV.
-msr nzcv, x0 ; Write to NZCV.
+// NZCV REGISTER ACCESS DEMO
+mrs x0, nzcv // Read from NZCV.
+msr nzcv, x0 // Write to NZCV.
 ```
 
 `info registers` in a GDB session displays CPU register values. Be aware that
@@ -632,24 +632,24 @@ Save the return address to `x30` and branch, then get the address from `x30` to
 branch back:
 
 ```asm
-; FUNCTION CALLS DEMO
+// FUNCTION CALLS DEMO
 .section .text
 .global _start
 _start:
 	mov x0, #4
 
-	; Set x30 to PC+4, then branch to my_func.
-	; x30 now holds the return address.
+	// Set x30 to PC+4, then branch to my_func.
+	// x30 now holds the return address.
 	bl my_func
 
-	; `ret` branches here.
+	// `ret` branches here.
 	mov x8, 0x5d
-	svc #0 ; exit
+	svc #0 // exit
 
 
 my_func:
 	add x0, x0, #1
-	ret ; x30 must not be overwritten for this to work.
+	ret // x30 must not be overwritten for this to work.
 ```
 
 `bl` uses `x30` to save the return address; for this reason, `x30` is also
@@ -691,58 +691,58 @@ Procedure Call Standard (AAPCS64)][a64_pcs] for the remaining details:
 Here is a little demo to illustrate the concept:
 
 ```asm
-; ARM CALLING CONVENTION DEMO
-; Compile with `gcc /path/to/file.s`.
+// ARM CALLING CONVENTION DEMO
+// Compile with `gcc /path/to/file.s`.
 .section .rodata
 msg:
-	; .asciz is a NULL-terminated string.
+	// .asciz is a NULL-terminated string.
 	.asciz "Hello from assembly! The answer is %d.\n"
 
 .section .text
 .global main
-; The C standard library provides its own `_start` to prepare the environment,
-; which then calls `main`.
+// The C standard library provides its own `_start` to prepare the environment,
+// which then calls `main`.
 main:
-	; Here it does not matter what these are; what matters is that we have
-	; to follow the calling convention saving these.
-	stp x29, x30, [sp, #-16]! ; Save them on the stack.
-	; x29 must point to the current stack frame by convention.
-	; A stack frame is the stack segment used by the current function,
-	; x29 is used by debuggers to provide a backtrace, `bt` in GDB.
+	// Here it does not matter what these are; what matters is that we have
+	// to follow the calling convention saving these.
+	stp x29, x30, [sp, #-16]! // Save them on the stack.
+	// x29 must point to the current stack frame by convention.
+	// A stack frame is the stack segment used by the current function,
+	// x29 is used by debuggers to provide a backtrace, `bt` in GDB.
 	mov x29, sp
 
-	; Populate registers with data so we can see whether it persists.
-	; The sum of these register values will be the exit code. If the exit
-	; code is 7 + 3 + 5 = 15, then the values persist.
+	// Populate registers with data so we can see whether it persists.
+	// The sum of these register values will be the exit code. If the exit
+	// code is 7 + 3 + 5 = 15, then the values persist.
 	mov x10, #7
 	mov x11, #3
 	mov x21, #5
 
-	; Prepare printf arguments...
-	; x0 = string address (1st printf arg).
+	// Prepare printf arguments...
+	// x0 = string address (1st printf arg).
 	adrp x0, msg
 	add  x0, x0, :lo12:msg
-	; x1 = integer for %d (2nd printf arg).
+	// x1 = integer for %d (2nd printf arg).
 	mov x1, #42
 
-	; The printf function may corrupt registers x9 .. x15, always assume it
-	; will. Suppose we care about x10 and x11, we can save their values on
-	; the stack and restore them after the function call.
+	// The printf function may corrupt registers x9 .. x15, always assume it
+	// will. Suppose we care about x10 and x11, we can save their values on
+	// the stack and restore them after the function call.
 	stp x10, x11, [sp, #-16]!
 	bl  printf
-	; x10 and x11 are corrupt at this point, restore their values from the stack.
+	// x10 and x11 are corrupt at this point, restore their values from the stack.
 	ldp x10, x11, [sp], #16
 
-	; x19 .. x28 must remain untouched after the function returns.
+	// x19 .. x28 must remain untouched after the function returns.
 
-	; Prepare the exit code.
-	; x0 holds the function return value by convention;
-	; main() return value in this case.
+	// Prepare the exit code.
+	// x0 holds the function return value by convention;
+	// main() return value in this case.
 	add x0, x10, x11
 	add x0, x0, x21
 
-	; The following code line restores the previously saved register
-	; values.
+	// The following code line restores the previously saved register
+	// values.
 	ldp x29, x30, [sp], #16
 
 	ret
@@ -797,14 +797,14 @@ int main()
 ```
 
 ```asm
-; func.s
+// func.s
 .section .text
-; my_func has to be visible outside of this file.
+// my_func has to be visible outside of this file.
 .global my_func
 my_func:
-	; Arguments are in x0 and x1.
+	// Arguments are in x0 and x1.
 	add x0, x0, x1
-	ret ; x0 contains the return value.
+	ret // x0 contains the return value.
 ```
 
 Compile the above project with `gcc /path/to/c/file.c /path/to/asm/file.s`, or
@@ -843,15 +843,15 @@ clean:
 This is what a factorial function implementation would look like:
 
 ```asm
-; ARM FACTORIAL DEMO
+// ARM FACTORIAL DEMO
 my_fact:
-	mov x1, x0 ; x0 will hold the return value
-	mov x0, #1 ; x0 = result, start from 1
-	cbz x1, 2f ; 0! == 1, return 1
+	mov x1, x0 // x0 will hold the return value
+	mov x0, #1 // x0 = result, start from 1
+	cbz x1, 2f // 0! == 1, return 1
 1:
-	mul x0, x0, x1 ; multiply
-	subs x1, x1, 1 ; subtract 1
-	b.ne 1b ; keep multiplying until 0
+	mul x0, x0, x1 // multiply
+	subs x1, x1, 1 // subtract 1
+	b.ne 1b // keep multiplying until 0
 2:
 	ret
 ```
