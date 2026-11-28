@@ -332,17 +332,17 @@ ld -o helloworld helloworld.o
 You may find this [Makefile][make_guide] useful:
 
 ```make
-project = helloworld
+PROJECT = helloworld
 
 build:
-	as -g -o $(project).o $(project).s
-	ld $(LDFLAGS) -o $(project) $(project).o
+	as -g -o $(PROJECT).o $(PROJECT).s
+	ld $(LDFLAGS) -o $(PROJECT) $(PROJECT).o
 
 gdb:
-	gdb ./$(project)
+	gdb ./$(PROJECT)
 
 clean:
-	rm -f $(project) $(project).o
+	rm -f $(PROJECT) $(PROJECT).o
 
 .PHONY: build gdb clean
 ```
@@ -811,25 +811,24 @@ Compile the above project with `gcc /path/to/c/file.c /path/to/asm/file.s`, or
 leverage the following `Makefile`:
 
 ```make
-# Makefile
-CC      = gcc
-AS      = as
-CFLAGS  = -c -g -Wall
-ASFLAGS = -g
+CC       = gcc
+AS       = as
 
-# Executable name
-TARGET  = candasm
+CFLAGS   = -g -Wall
+ASFLAGS  = -g
+LDFLAGS  =
+LDLIBS   =
 
-# Save the code as candasm.c and func.s files.
-OBJ = candasm.o func.o
+TARGET   = candasm
+OBJ      = candasm.o func.o
 
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	$(CC) -o $(TARGET) $(OBJ)
+	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 %.o: %.c
-	$(CC) $(CFLAGS) $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 %.o: %.s
 	$(AS) $(ASFLAGS) $< -o $@
