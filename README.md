@@ -783,44 +783,74 @@ Let us see how to interface C and assembly code:
 /* candasm.c */
 #include <stdio.h>
 
-int my_func(int a, int b);
+/* You should put these in a header and #include them. */
+int my_sum(int n, int m);
+int my_fact(int n);
 
-int main()
+int
+main()
 {
-	int a = 4;
-	int b = 5;
-	int result = my_func(a, b);
-	printf("Calling assembly function my_func "
-		"with x0=%d and x1=%d results in %d\n", a, b, result);
+	int n = 5;
+	int m = 4;
+	int result;
+
+	result = my_sum(n, m);
+	printf("Calling assembly function my_sum "
+		"with x0=%d and x1=%d results in %d\n", n, m, result);
+
+	result = my_fact(n);
+	printf("Calling assembly function my_fact "
+		"with x0=%d results in %d\n", n, result);
 	return 0;
 }
 ```
 
 ```asm
-// func.s
+// funcs.s
 .section .text
-// my_func has to be visible outside of this file.
-.global my_func
-my_func:
+// The functions have to be visible outside of this file.
+.global my_sum
+.global my_fact
+
+// Returns the sum of the first two arguments.
+my_sum:
 	// Arguments are in x0 and x1.
 	add x0, x0, x1
 	ret // x0 contains the return value.
+
+// Returns the factorial of the first argument.
+my_fact:
+	mov x1, x0 // x0 will hold the return value
+	mov x0, #1 // x0 = result, start from 1
+	cbz x1, 2f // 0! == 1, return 1
+1:
+	mul x0, x0, x1 // multiply
+	subs x1, x1, #1 // subtract 1
+	b.ne 1b // keep multiplying until 0
+2:
+	ret
+
+// These functions do not modify the registers that the calling convention does
+// not allow them to, so they do not save and restore them as the Hello World
+// disassembly does.
 ```
+
+[`cbz`][a64_cbz] is a conditional jump. `2f` refers to the label
+`2:` below, whereas `1b` refers to the label `1:` above.
 
 Compile the above project with `gcc /path/to/c/file.c /path/to/asm/file.s`, or
 leverage the following `Makefile`:
 
 ```make
-CC       = gcc
-AS       = as
+CC       = cc
 
-CFLAGS   = -g -Wall
+CFLAGS   = -g -Wall -Wextra -pedantic -std=c99
 ASFLAGS  = -g
 LDFLAGS  =
 LDLIBS   =
 
 TARGET   = candasm
-OBJ      = candasm.o func.o
+OBJ      = candasm.o funcs.o
 
 all: $(TARGET)
 
@@ -831,32 +861,13 @@ $(TARGET): $(OBJ)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 %.o: %.s
-	$(AS) $(ASFLAGS) $< -o $@
+	$(CC) $(ASFLAGS) -c $< -o $@
 
 clean:
 	rm -f $(OBJ) $(TARGET)
 
 .PHONY: all clean
 ```
-
-This is what a factorial function implementation would look like:
-
-```asm
-// ARM FACTORIAL DEMO
-my_fact:
-	mov x1, x0 // x0 will hold the return value
-	mov x0, #1 // x0 = result, start from 1
-	cbz x1, 2f // 0! == 1, return 1
-1:
-	mul x0, x0, x1 // multiply
-	subs x1, x1, 1 // subtract 1
-	b.ne 1b // keep multiplying until 0
-2:
-	ret
-```
-
-[`cbz`][a64_cbz] is a conditional jump. `2f` refers to the label
-`2:` below, whereas `1b` refers to the label `1:` above.
 
 # Exercise
 
